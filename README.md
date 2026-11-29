@@ -16,7 +16,7 @@ Invalid dates and unknown airport codes are left unchanged.
 Requires [Go](https://go.dev/dl/) 1.27.4 or later. No third-party packages.
 
 ```
-git clone [https://gitea.kood.tech/oleksiishcherbak/prettifier](https://github.com/oleksii-shcherbak/itinerary-prettifier)
+git clone https://github.com/oleksii-shcherbak/itinerary-prettifier
 cd prettifier
 go test ./...
 ```
