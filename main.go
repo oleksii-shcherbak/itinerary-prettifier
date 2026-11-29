@@ -8,32 +8,10 @@ import (
 	"os"
 )
 
-const usage = "itinerary usage:\ngo run . ./input.txt ./output.txt ./airport-lookup.csv"
-
-var (
-	errHelp     = errors.New("help requested")
-	errArgCount = errors.New("wrong number of arguments")
-)
-
-// parseArgs returns the input, output and airport lookup paths from args.
-// It returns errHelp when args is a single "-h" flag, and an error wrapping
-// errArgCount when args does not hold exactly three paths.
-func parseArgs(args []string) (string, string, string, error) {
-	if len(args) == 1 && args[0] == "-h" {
-		return "", "", "", errHelp
-	}
-	if len(args) != 3 {
-		return "", "", "", fmt.Errorf("%w: got %d, want 3", errArgCount, len(args))
-	}
-
-	return args[0], args[1], args[2], nil
-}
-
 // run executes the program with args and returns its exit code.
 // Requested usage goes to stdout; every error goes to stderr.
 func run(args []string, stdout, stderr io.Writer) int {
-	// Lookup path is ignored until lookup loading is added.
-	inputPath, outputPath, _, err := parseArgs(args)
+	inputPath, outputPath, lookupPath, err := parseArgs(args)
 	if errors.Is(err, errHelp) {
 		fmt.Fprintln(stdout, usage)
 		return 0
@@ -53,13 +31,39 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return 1
 	}
 
-	err = os.WriteFile(outputPath, input, 0o644)
+	lookup, err := loadLookup(lookupPath)
+	if errors.Is(err, os.ErrNotExist) {
+		fmt.Fprintln(stderr, "Airport lookup not found.")
+		return 1
+	}
+	if errors.Is(err, errLookupMalformed) {
+		fmt.Fprintln(stderr, "Airport lookup malformed.")
+		return 1
+	}
+	if err != nil {
+		fmt.Fprintln(stderr, err)
+		return 1
+	}
+
+	output := prettify(string(input), lookup)
+
+	err = os.WriteFile(outputPath, []byte(output), 0o644)
 	if err != nil {
 		fmt.Fprintf(stderr, "write output: %v\n", err)
 		return 1
 	}
 
 	return 0
+}
+
+// prettify turns a concise itinerary into a human-readable one. Vertical
+// whitespace is trimmed -> then dates and times are formatted -> then airport
+// codes are replaced last so that no other rule runs over inserted names.
+func prettify(text string, lookup airportLookup) string {
+	text = trimVerticalSpace(text)
+	text = formatDates(text)
+	text = replaceAirportCodes(text, lookup)
+	return text
 }
 
 func main() {

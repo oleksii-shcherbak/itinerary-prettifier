@@ -1,0 +1,14 @@
+Passenger: Jane Doe
+Flight: BA249
+
+Departure: #LAX
+Departure date: D(2007-04-05T12:30-02:00)
+Departure time: T12(2007-04-05T12:30-02:00)
+
+
+
+Arrival: ##EGLL
+Arrival date: D(2007-04-06T06:15Z)
+Arrival time: T24(2007-04-06T06:15Z)
+
+Thank you for booking with us.
